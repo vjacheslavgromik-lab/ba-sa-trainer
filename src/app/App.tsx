@@ -5,6 +5,7 @@ import TheoryView from "../features/modules/TheoryView";
 import CasesView from "../features/modules/CasesView";
 import TrainersView from "../features/modules/TrainersView";
 import ProgressPage from "../features/progress/ProgressPage";
+import PwaStatus from "../pwa/PwaStatus";
 
 function Home() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <PwaStatus />
     </HashRouter>
   );
 }
