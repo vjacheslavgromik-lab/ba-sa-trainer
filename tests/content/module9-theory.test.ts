@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
-import { getTheoryParts } from "../helpers/theory";
+import { getTheory, getTheoryParts } from "../helpers/theory";
 
 const parts = getTheoryParts("9");
 
@@ -113,5 +113,61 @@ describe("Теория модуля 9: артефакты документиро
     expect(Object.keys(doc.paths["/students/{id}"].get.responses)).toEqual(["200", "404"]);
     expect(Object.keys(doc.paths["/enrollments"].post.responses)).toEqual(["201", "400"]);
     expect(doc.components.schemas.EnrollmentRequest.required).toEqual(["student_id", "course_id"]);
+  });
+});
+
+describe("Теория модуля 9: шаблон спецификации API-контракта", () => {
+  const chapter = parts.find((p) => p.title.startsWith("Документирование API"));
+  const body = chapter?.body ?? "";
+  const section = /## Шаблон спецификации API-контракта([\s\S]*?)\n## Диаграмма последовательности/.exec(body)?.[1] ?? "";
+
+  it("в главе есть раздел с шаблоном и примером", () => {
+    expect(section.length).toBeGreaterThan(1000);
+    expect(section).toContain("Пример: контракт на операцию");
+  });
+
+  it("в шаблоне все двенадцать разделов, по порядку", () => {
+    const names = [
+      "Общая информация", "Назначение и контекст", "Технические параметры", "Аутентификация и авторизация",
+      "Описание операций", "Модель данных", "Обработка ошибок", "Нефункциональные требования",
+      "Безопасность", "Совместимость и версии", "Тестовые сценарии", "Приложения",
+    ];
+    names.forEach((n, i) => expect(section, n).toMatch(new RegExp(`\\| ${i + 1} \\| ${n}`)));
+  });
+
+  it("пример заполнен по всем двенадцати разделам", () => {
+    const example = section.slice(section.indexOf("Пример: контракт"));
+    for (let i = 1; i <= 12; i++) expect(example, `раздел ${i}`).toMatch(new RegExp(`\\*\\*${i}\\. `));
+  });
+
+  it("пример согласован с файлом OpenAPI главы: операция, коды и поля", () => {
+    const full = /```yaml file=school-api\.openapi\.yaml\n([\s\S]*?)```/.exec(body)?.[1] ?? "";
+    const doc = parse(full) as Record<string, any>;
+    const op = doc.paths["/enrollments"].post;
+    expect(op.operationId).toBe("createEnrollment");
+    for (const code of Object.keys(op.responses)) expect(section).toContain(code);
+    for (const f of doc.components.schemas.EnrollmentRequest.required) expect(section).toContain(f);
+    // единый формат ошибки совпадает со схемой Error
+    const errProps = Object.keys(doc.components.schemas.Error.properties);
+    const json = /```json\n(\{"code"[^\n]*)\n```/.exec(section)?.[1] ?? "";
+    expect(Object.keys(JSON.parse(json))).toEqual(errProps);
+  });
+
+  it("примеры JSON в разделе корректны", () => {
+    for (const m of section.matchAll(/```json\n([\s\S]*?)```/g)) expect(() => JSON.parse(m[1])).not.toThrow();
+  });
+
+  it("сокращения расшифрованы при первом упоминании в разделе", () => {
+    for (const [abbr, full] of [["SLA", "Service Level Agreement"], ["PII", "Personally Identifiable Information"], ["JWT", "JSON Web Token"]]) {
+      const i = section.indexOf(abbr);
+      expect(i, abbr).toBeGreaterThan(-1);
+      expect(section.slice(Math.max(0, i - 80), i + 200), abbr).toContain(full);
+    }
+  });
+
+  it("условные сведения помечены, а источник структуры указан", () => {
+    expect(section).toContain("(условно)");
+    const raw = getTheory("9").find((x) => x.includes("Шаблон спецификации API-контракта")) ?? "";
+    expect(/^source: .*шаблона спецификации API-контракта/m.test(raw)).toBe(true);
   });
 });
