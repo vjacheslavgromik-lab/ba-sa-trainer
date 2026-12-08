@@ -1,32 +1,150 @@
-# React + TypeScript + Vite
+# BA → System Analyst: тренажёр
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Обучающее веб-приложение для бизнес-аналитиков, которые переходят в системную аналитику. Курс проводит по всему пути проекта: от постановки задачи и требований через модели данных, процессов, интерфейсов и интеграций до реализации, внедрения и выпускного проекта.
 
-Currently, two official plugins are available:
+Сайт: https://vjacheslavgromik-lab.github.io/ba-sa-trainer/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Как устроен курс
 
-## React Compiler
+Курс состоит из 14 модулей: вводный модуль 0, предметные модули 1–12 и выпускной проект. В каждом модуле три вкладки.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Теория.** Главы в Markdown со ссылками на первоисточники (книга и страницы или открытый стандарт), таблицами, схемами и файлами для скачивания.
+- **Кейсы.** Сначала вопросы по теории. Практика открывается, когда дано не меньше 75% верных ответов. Затем учащийся решает кейс: пишет ответ, сверяется с чек-листом и эталоном. Часть кейсов проверяется автоматически.
+- **Тренажёры.** Свободная практика без кейса: песочница SQL, редакторы диаграмм, проверка коллекций Postman и спецификаций OpenAPI.
 
-## Expanding the Oxlint configuration
+Прогресс хранится в браузере (localStorage). На экране «Прогресс» его можно выгрузить в файл и загрузить обратно, например на другом компьютере. После первой загрузки приложение работает без сети (PWA).
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### Модули
+
+| № | Модуль | Результат | Волна |
+|---|---|---|---|
+| 0 | Вводный курс | Понимание роли и жизненного цикла | 4 |
+| 1 | Профессия системного аналитика | Модели разработки, жизненный цикл, архитектура клиент-сервер | 3 |
+| 2 | Разработка требований | Use Case, спецификация, трассировка | 1 |
+| 3 | SQL для аналитиков | Запросы, объединения, подзапросы | 1 |
+| 4 | Моделирование данных | ER-диаграммы, классы, нормализация, словарь данных | 2 |
+| 5 | Моделирование процессов | BPMN, диаграммы состояний, DFD | 3 |
+| 6 | Пользовательские интерфейсы | Персоны, сценарии, карта сайта, прототипы | 3 |
+| 7 | Agile-практики | User Stories, INVEST, User Story Map, MVP | 2 |
+| 8 | Архитектура системы | Стили архитектуры, диаграммы компонентов и размещения | 2 |
+| 9 | Программные интерфейсы (API) | REST, SOAP, протоколы, Sequence Diagram, проверка Postman | 1 |
+| 10 | Реализация системы | Тест-план, тест-кейсы, CI/CD на уровне аналитика | 4 |
+| 11 | Поддержка и внедрение | ПМИ, руководство пользователя, план миграции, ГОСТ | 4 |
+| 12 | Расширенная архитектура | C4, DDD, событийная архитектура, OpenAPI | 4 |
+| — | Выпускной проект | Сквозной кейс «Накарабине. Прокат снаряжения»: требования, процессы, данные, прототип, ПМИ | 4 |
+
+Модули публикуются волнами. Список опубликованных волн задаёт `PUBLISHED_WAVES` в `src/data/modules.ts`. У неопубликованных модулей карточка видна, а разделы без содержимого отмечены «В разработке».
+
+### Автоматическая проверка и тренажёры
+
+| Тип проверки (`check.type`) | Где используется | Что проверяет |
+|---|---|---|
+| `sql` | Кейсы модуля 3 | Запрос выполняется в браузере на sql.js, результат сравнивается с эталонным запросом |
+| `er` | Кейсы модуля 4 | Диаграмма Mermaid `erDiagram`: общие правила (ключи, связи, изолированные сущности) и правила кейса |
+| `postman` | Кейсы модуля 9 | Структура коллекции Postman v2.1: общие правила P1–P6 и правила кейса C1–C3 |
+| `manual` | Остальные кейсы | Самопроверка по чек-листу и эталону, порог 75% пунктов |
+
+Тренажёры по модулям: модуль 3 — песочница SQL; модуль 4 — ER-диаграмма и диаграмма классов; модуль 9 — Postman и OpenAPI; модуль 12 и выпускной проект — OpenAPI.
+
+## Контент
+
+Весь учебный контент лежит в `content/modules/<номер>/` отдельно от кода:
+
+```
+content/modules/
+  0 … 12/
+    theory/      главы, Markdown с frontmatter (01-…md, 02-…md, …, словарь терминов)
+    questions/   вопросы по теории, JSON: m<N>-q01.json …
+    cases/       кейсы, JSON: m<N>-case-01.json …
+  final/
+    theory/      положение о выпускном проекте (письмо заказчика, памятка)
+    cases/       этапные кейсы выпускного проекта (без вопросов, gate: "none")
+public/theory-images/m<N>/   иллюстрации к теории (SVG)
+```
+
+Сейчас в курсе 99 глав теории, 275 вопросов и 54 кейса.
+
+**Глава теории** начинается с frontmatter:
+
+```yaml
+---
+module: 0
+sprint: 0
+title: "Кто такой системный аналитик"
+source: "Вигерс К. Разработка требований к ПО: гл. 4 (с. 62–63)"
+reviewStatus: draft   # draft → reviewed после рецензии
+---
+```
+
+**Вопрос:**
 
 ```json
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  "id": "M3-Q01",
+  "prompt": "Чем внешний ключ отличается от первичного?",
+  "options": ["…", "…", "…", "…"],
+  "correct": 0,
+  "theoryRef": "Коннолли, Бегг, с. 124–125"
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+**Кейс** содержит `id`, `module`, `title`, `condition`, `checklist`, `reference` (эталон) `check.type` и список вопросов `questions`. Для автопроверки добавляется блок с правилами того же имени (`sql`, `er`, `postman`). Поле `gate: "none"` открывает практику без вопросов. Полная схема — в `src/content/loader.ts` (типы) и `src/content/validate.ts` (правила валидации).
+
+Перед коммитом контента запустите `npm run validate:content`: валидатор проверяет схему кейсов и вопросов, frontmatter теории и то, что вопросы, на которые ссылается кейс (`questions`), существуют.
+
+## Стек
+
+- React 19, TypeScript, Vite, маршрутизация react-router (hash-адреса, чтобы работать на GitHub Pages)
+- Tailwind CSS 4, shadcn/ui на Radix, токены дизайна в `src/styles/tokens.css`
+- react-markdown и remark-gfm для теории
+- sql.js (SQLite в WebAssembly), Mermaid, yaml; все три грузятся лениво и не входят в основной бандл
+- vite-plugin-pwa (Workbox) для офлайн-режима
+- Vitest, Testing Library, jsdom; линтер oxlint
+
+### Структура кода
+
+```
+src/
+  app/              корневой компонент и маршруты
+  data/modules.ts   список модулей, волны, PUBLISHED_WAVES
+  content/          загрузка и валидация контента
+  features/
+    modules/        страницы модулей, вкладки Теория / Кейсы / Тренажёры
+    progress/       прогресс, экспорт и импорт
+    sql/ er/ classdiagram/ postman/ openapi/   проверки и тренажёры
+  pwa/              статус офлайн-режима и обновления
+  shared/, components/ui/   общие компоненты
+scripts/            валидатор контента, генерация значков
+tests/              тесты: app, content, features, pwa
+docs/sprint-status.md   статус спринтов и решений
+```
+
+## Запуск
+
+Нужен Node.js 22.
+
+```bash
+npm ci
+npm run dev        # dev-сервер Vite, http://localhost:5173
+```
+
+Другие команды:
+
+| Команда | Что делает |
+|---|---|
+| `npm run build` | Проверка типов и сборка в `dist/` |
+| `npm run preview` | Локальный просмотр собранной версии (с сервис-воркером) |
+| `npm test` | Все тесты Vitest |
+| `npm run lint` | oxlint |
+| `npm run validate:content` | Проверка файлов в `content/` |
+
+## CI и деплой
+
+- **CI** (`.github/workflows/ci.yml`) запускается на каждый pull request и на push в `main`: lint, проверка типов, валидация контента, тесты, сборка.
+- **Деплой** (`.github/workflows/pages.yml`) запускается на каждый push в `main` и вручную: собирает `dist/` и публикует на GitHub Pages.
+
+Каждое слияние в `main` сразу попадает на сайт, поэтому изменения идут через ветку и pull request, а слияние — после проверки. Сайт собирается с относительными путями (`base: './'`), поэтому работает из подпапки репозитория. После деплоя открытое приложение предлагает обновиться кнопкой.
+
+## Статус
+
+Ход работ, решения и открытые вопросы ведутся в [docs/sprint-status.md](docs/sprint-status.md). Вся теория пока в статусе `draft` и ждёт рецензии; опубликована волна 1 (модули 2, 3 и 9).
