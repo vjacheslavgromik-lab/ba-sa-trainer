@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code: локальные настройки не коммитим
+.claude/settings.local.json
