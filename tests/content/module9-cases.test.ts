@@ -30,13 +30,13 @@ describe("Кейсы модуля 9 (US-8.3)", () => {
     }
   });
 
-  it("у каждого кейса свои вопросы (не меньше пяти), они не повторяются между кейсами и существуют", () => {
+  it("у каждого кейса свои вопросы (не меньше шести), они не повторяются между кейсами и существуют", () => {
     const all = cases.flatMap((c) => c.questions);
-    expect(all).toHaveLength(60);
-    expect(new Set(all).size).toBe(60);
-    expect(cases.map((c) => c.questions.length)).toEqual([6, 6, 7, 6, 10, 10, 5, 10]);
+    expect(all).toHaveLength(63);
+    expect(new Set(all).size).toBe(63);
+    expect(cases.map((c) => c.questions.length)).toEqual([6, 6, 7, 6, 10, 10, 8, 10]);
     for (const c of cases) {
-      expect(c.questions.length).toBeGreaterThanOrEqual(5);
+      expect(c.questions.length).toBeGreaterThanOrEqual(6);
       for (const id of c.questions) {
         const q = getQuestion(id);
         expect(q, id).toBeTruthy();
