@@ -1,0 +1,12 @@
+{
+  "id": "M9-Q27",
+  "prompt": "В адресе https://api.school.example:8443/students/1?status=active какая часть является портом?",
+  "options": [
+    "api.school.example",
+    "/students/1",
+    "8443",
+    "status=active"
+  ],
+  "correct": 2,
+  "theoryRef": "RFC 3986, §3"
+}

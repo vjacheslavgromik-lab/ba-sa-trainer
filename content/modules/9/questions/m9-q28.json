@@ -1,0 +1,12 @@
+{
+  "id": "M9-Q28",
+  "prompt": "В API школы нужно найти студентов из города Киев и отсортировать их по имени. Куда лучше поместить эти условия?",
+  "options": [
+    "В путь: /students/city/Kyiv/sort/name",
+    "В тело GET-запроса",
+    "В строку запроса: /students?city=Kyiv&sort=name",
+    "В заголовок Content-Type"
+  ],
+  "correct": 2,
+  "theoryRef": "RFC 3986, §3.3–3.4; OpenAPI, Parameter; глава 11"
+}
