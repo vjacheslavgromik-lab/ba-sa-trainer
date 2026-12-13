@@ -1,0 +1,12 @@
+{
+  "id": "M9-Q37",
+  "prompt": "Где описывается контракт сервиса gRPC и какой формат данных используется по умолчанию?",
+  "options": [
+    "В файле OpenAPI, данные в JSON",
+    "В документе WSDL, данные в XML",
+    "В таблице Excel, данные в CSV",
+    "В файле .proto, данные в Protocol Buffers"
+  ],
+  "correct": 3,
+  "theoryRef": "gRPC, Introduction; глава 13"
+}
