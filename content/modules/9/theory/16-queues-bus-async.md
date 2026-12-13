@@ -1,6 +1,6 @@
 ---
 module: 9
-sprint: 5
+sprint: 6
 title: "Очереди, шина и асинхронный обмен"
 source: "RabbitMQ: «AMQP 0-9-1 Model Explained» (роли, подтверждения, долговечность). Apache Kafka: «Introduction» (события, темы, разделы, хранение). Enterprise Integration Patterns (сайт к книге Хопа и Вулфа): «Message Channel», «Message Bus». Шаблоны интеграции корпоративных приложений, гл. 2 (используется как в главе 4). Тексты источников не копируются, пересказ свой. Источники проверены 13.12.2026."
 reviewStatus: draft

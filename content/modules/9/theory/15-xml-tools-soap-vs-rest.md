@@ -1,6 +1,6 @@
 ---
 module: 9
-sprint: 5
+sprint: 6
 title: "HTML и XML, инструменты XML, SOAP и REST"
 source: "W3C: «Extensible Markup Language (XML) 1.0» (аннотация, разделы 1.1, 2.1, 3); «XPath 3.1» (рекомендация W3C, 21.03.2017); «XSLT 3.0» (рекомендация W3C, 08.06.2017); «SOAP Version 1.2 Part 1: Messaging Framework» (разделы 4, 5.2–5.4); WHATWG «HTML Living Standard» (раздел 1.8). Тексты источников не копируются, пересказ свой. Источники проверены 13.12.2026."
 reviewStatus: draft

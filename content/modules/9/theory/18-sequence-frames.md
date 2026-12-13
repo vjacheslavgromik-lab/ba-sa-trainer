@@ -1,6 +1,6 @@
 ---
 module: 9
-sprint: 5
+sprint: 6
 title: "Фреймы диаграммы последовательности: alt, opt, loop, par, break, ref"
 source: "OMG, «Unified Modeling Language (UML) 2.5.1»: раздел 17.6 «Fragments» (CombinedFragment, InteractionOperatorKind: alt 17.6.3.7, opt 17.6.3.8, break 17.6.3.9, par 17.6.3.10, loop 17.6.3.17), раздел 17.7 «Interaction Uses» (ref). Тексты источников не копируются, пересказ свой. Источник проверен 13.12.2026."
 reviewStatus: draft

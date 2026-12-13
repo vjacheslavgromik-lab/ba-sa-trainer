@@ -1,0 +1,26 @@
+{
+  "id": "M9-CASE-07",
+  "module": 9,
+  "title": "Студент в XML и SOAP: схема, ошибка и выбор стиля",
+  "condition": "Партнёр школы работает только с XML. Выполните четыре задания. 1) Запишите корректный документ XML для студента (id=1001, имя «Анна Коваль», город Kyiv) с корневым элементом student. 2) Запишите фрагмент XSD, который описывает этот элемент: id целое и обязательное, name и city строки; city необязателен. 3) Запишите ответ SOAP 1.2 об ошибке «студент не найден» (элемент Fault) и путь XPath, выбирающий имена всех студентов из документа school/student/name. 4) Партнёр просит вызов операции GetStudent; ваша мобильная команда просит REST и JSON. Сравните SOAP и REST по формату, контракту, ошибкам и транспорту и предложите решение для школы.",
+  "checklist": [
+    "Документ XML корректен: один корневой элемент student, все теги закрыты, вложенность правильная",
+    "Различены корректный и допустимый документ; допустимость проверяется по XSD",
+    "XSD задаёт id как целое обязательное (xs:integer), name и city как xs:string, city имеет minOccurs=\"0\"",
+    "Ответ SOAP 1.2 содержит Envelope и Body, в Body единственный элемент Fault с Code и Reason",
+    "XPath написан как путь /school/student/name (или эквивалент)",
+    "Сравнение SOAP и REST: XML и WSDL/XSD против JSON и OpenAPI; Fault в теле против кодов HTTP; SOAP не привязан к HTTP",
+    "Решение обосновано требованиями партнёра: для партнёра SOAP или XML через REST, для мобильного приложения REST и JSON"
+  ],
+  "reference": "Эталон (черновик, требует рецензии): 1) <student><id>1001</id><name>Анна Коваль</name><city>Kyiv</city></student>. 2) <xs:element name=\"student\"><xs:complexType><xs:sequence><xs:element name=\"id\" type=\"xs:integer\"/><xs:element name=\"name\" type=\"xs:string\"/><xs:element name=\"city\" type=\"xs:string\" minOccurs=\"0\"/></xs:sequence></xs:complexType></xs:element>. Документ, который проходит проверку по схеме, допустим; корректность — только соблюдение синтаксиса. 3) <env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Body><env:Fault><env:Code><env:Value>env:Sender</env:Value></env:Code><env:Reason><env:Text xml:lang=\"ru\">Студент не найден</env:Text></env:Reason></env:Fault></env:Body></env:Envelope>. XPath: /school/student/name. 4) SOAP: XML, контракт WSDL и XSD, ошибка в теле (Fault), транспорт не привязан к HTTP. REST: чаще JSON, контракт OpenAPI, ошибка кодом HTTP, транспорт HTTP. Для партнёра публикуется SOAP-служба с WSDL, для мобильного приложения REST и JSON; общую модель данных держат согласованной, а преобразование полей описывают таблицей соответствия или XSLT.",
+  "check": {
+    "type": "manual"
+  },
+  "questions": [
+    "M9-Q46",
+    "M9-Q47",
+    "M9-Q48",
+    "M9-Q49",
+    "M9-Q50"
+  ]
+}
