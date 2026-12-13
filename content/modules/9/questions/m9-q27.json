@@ -8,5 +8,5 @@
     "status=active"
   ],
   "correct": 2,
-  "theoryRef": "RFC 3986, §3"
+  "theoryRef": "RFC 3986, §3; глава 11"
 }

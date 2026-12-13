@@ -16,10 +16,10 @@ const check = (c: unknown, rules: CaseRules) => {
 };
 
 describe("Кейсы модуля 9 (US-8.3)", () => {
-  it("четыре кейса: три Postman и один ручной по диаграмме", () => {
-    expect(cases.map((c) => c.id)).toEqual(["M9-CASE-01", "M9-CASE-02", "M9-CASE-03", "M9-CASE-04"]);
+  it("восемь кейсов: три Postman и пять ручных (диаграмма и кейсы по подразделам D2)", () => {
+    expect(cases.map((c) => c.id)).toEqual(["M9-CASE-01", "M9-CASE-02", "M9-CASE-03", "M9-CASE-04", "M9-CASE-05", "M9-CASE-06", "M9-CASE-07", "M9-CASE-08"]);
     expect(postmanCases).toHaveLength(3);
-    expect(cases[3].check.type).toBe("manual");
+    for (const c of cases.slice(3)) expect(c.check.type, c.id).toBe("manual");
   });
 
   it("кейсы проходят валидацию", () => {
@@ -30,13 +30,13 @@ describe("Кейсы модуля 9 (US-8.3)", () => {
     }
   });
 
-  it("у каждого кейса свои вопросы (не меньше шести), они не повторяются между кейсами и существуют", () => {
+  it("у каждого кейса свои вопросы (не меньше пяти), они не повторяются между кейсами и существуют", () => {
     const all = cases.flatMap((c) => c.questions);
-    expect(all).toHaveLength(25);
-    expect(new Set(all).size).toBe(25);
-    expect(cases.map((c) => c.questions.length)).toEqual([6, 6, 7, 6]);
+    expect(all).toHaveLength(60);
+    expect(new Set(all).size).toBe(60);
+    expect(cases.map((c) => c.questions.length)).toEqual([6, 6, 7, 6, 10, 10, 5, 10]);
     for (const c of cases) {
-      expect(c.questions.length).toBeGreaterThanOrEqual(6);
+      expect(c.questions.length).toBeGreaterThanOrEqual(5);
       for (const id of c.questions) {
         const q = getQuestion(id);
         expect(q, id).toBeTruthy();
@@ -49,9 +49,9 @@ describe("Кейсы модуля 9 (US-8.3)", () => {
     }
   });
 
-  it("вопросы охватывают главы теории: 1–6 и 8–10 (глава 7 — сама практика проектирования)", () => {
+  it("вопросы охватывают главы теории: 1–6 и 8–18 (глава 7 — сама практика проектирования)", () => {
     const refs = cases.flatMap((c) => c.questions).map((id) => getQuestion(id)?.theoryRef ?? "");
-    for (const chapter of [1, 2, 3, 4, 5, 6, 8, 9, 10]) {
+    for (const chapter of [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) {
       expect(refs.some((r) => new RegExp(`глава ${chapter}(?!\\d)`).test(r)), `глава ${chapter}`).toBe(true);
     }
   });

@@ -39,9 +39,9 @@ async function passGate(caseId: string, wrong = 0) {
 }
 
 describe("страница кейсов модуля 9 (US-8.3)", () => {
-  it("показывает четыре кейса с короткими заголовками шагов", async () => {
+  it("показывает восемь кейсов с короткими заголовками шагов", async () => {
     render(<App />);
-    expect(await screen.findAllByRole("heading", { level: 3, name: "Теория" })).toHaveLength(4);
+    expect(await screen.findAllByRole("heading", { level: 3, name: "Теория" })).toHaveLength(8);
     for (const c of getCases("9")) expect(screen.getByRole("heading", { name: `Практика: «${c.title}»` })).toBeTruthy();
   });
 

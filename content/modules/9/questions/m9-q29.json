@@ -8,5 +8,5 @@
     "DELETE"
   ],
   "correct": 2,
-  "theoryRef": "RFC 5789, §2"
+  "theoryRef": "RFC 5789, §2; глава 11"
 }
