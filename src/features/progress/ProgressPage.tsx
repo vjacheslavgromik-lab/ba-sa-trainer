@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { downloadText } from "../../shared/downloadText";
+import { AlertIcon } from "../../shared/ui/icons";
 import {
   loadProgress,
   parseProgress,
@@ -21,6 +22,25 @@ function SummaryLine({ progress }: { progress: Progress }) {
     <>
       кейсов с данными — {s.cases}, проверок теории — {s.theoryAnswered}, отправленных практик — {s.practiceSent}
     </>
+  );
+}
+
+function StatTiles({ progress }: { progress: Progress }) {
+  const s = summarizeProgress(progress);
+  const items = [
+    { value: s.cases, label: "кейсов с данными" },
+    { value: s.theoryAnswered, label: "проверок теории" },
+    { value: s.practiceSent, label: "отправленных практик" },
+  ];
+  return (
+    <ul className="stat-grid" aria-hidden="true">
+      {items.map((i) => (
+        <li key={i.label} className="stat">
+          <span className="stat__value">{i.value}</span>
+          <span className="stat__label">{i.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -63,32 +83,43 @@ export default function ProgressPage() {
   return (
     <section aria-labelledby="progress-title">
       <h1 id="progress-title">Прогресс</h1>
-      <p className="feedback" role="note">
-        Прогресс хранится только в этом браузере. Очистка данных браузера, другой браузер или другой компьютер — и он
-        пропадёт. Сохраните файл прогресса заранее.
+      <p className="feedback notice" role="note">
+        <AlertIcon size={18} />
+        <span>
+          Прогресс хранится только в этом браузере. Очистка данных браузера, другой браузер или другой компьютер — и он
+          пропадёт. Сохраните файл прогресса заранее.
+        </span>
       </p>
 
-      <p>
+      <p className="sr-only">
         Сейчас в браузере: <SummaryLine progress={progress} />.
       </p>
+      <StatTiles progress={progress} />
 
-      <div className="flex gap-2 py-2">
-        <Button type="button" onClick={exportFile}>
-          Экспорт прогресса
-        </Button>
-      </div>
+      <div className="panel-grid">
+        <div className="panel">
+          <h2>Сохранить в файл</h2>
+          <p>Скачайте файл JSON, чтобы перенести прогресс в другой браузер или не потерять его.</p>
+          <Button type="button" onClick={exportFile}>
+            Экспорт прогресса
+          </Button>
+        </div>
 
-      <div className="py-2">
-        <Label htmlFor="progress-import" className="mb-1 block">Импорт прогресса (файл JSON)</Label>
-        <input
-          id="progress-import"
-          type="file"
-          accept=".json,application/json"
-          onChange={(e) => {
-            void chooseFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
+        <div className="panel">
+          <h2>Восстановить из файла</h2>
+          <p>Перед заменой покажем, что в файле, и попросим подтверждение.</p>
+          <Label htmlFor="progress-import" className="mb-2 block font-medium">Импорт прогресса (файл JSON)</Label>
+          <input
+            id="progress-import"
+            className="file-input"
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              void chooseFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
       </div>
 
       {pending && (

@@ -1,4 +1,6 @@
-import { HashRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { HashRouter, Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { BookIcon, BriefcaseIcon, WrenchIcon, LogoMark } from "../shared/ui/icons";
 import ModulesPage from "../features/modules/ModulesPage";
 import ModulePage from "../features/modules/ModulePage";
 import TheoryView from "../features/modules/TheoryView";
@@ -7,12 +9,37 @@ import TrainersView from "../features/modules/TrainersView";
 import ProgressPage from "../features/progress/ProgressPage";
 import PwaStatus from "../pwa/PwaStatus";
 
+const STEPS = [
+  { icon: <BookIcon />, title: "Теория", text: "Короткие главы со ссылками на книги и стандарты." },
+  { icon: <BriefcaseIcon />, title: "Кейсы", text: "Сначала вопросы по теории, при 75% верных открывается практика." },
+  { icon: <WrenchIcon />, title: "Тренажёры", text: "SQL, ER-диаграммы, OpenAPI и Postman с автопроверкой." },
+];
+
 function Home() {
   return (
     <section aria-labelledby="home-title">
-      <h1 id="home-title">Освойте системный анализ по шагам</h1>
-      <p>Выберите модуль в любом порядке. Прогресс сохраняется в этом браузере.</p>
-      <NavLink to="/modules">Перейти к модулям</NavLink>
+      <div className="hero">
+        <p className="eyebrow">Курс для бизнес-аналитиков</p>
+        <h1 id="home-title">Освойте системный анализ по шагам</h1>
+        <p className="lead">Выберите модуль в любом порядке. Прогресс сохраняется в этом браузере.</p>
+        <div className="hero__actions">
+          <Button asChild className="h-11 px-5 text-base">
+            <Link to="/modules">Перейти к модулям</Link>
+          </Button>
+          <Button asChild variant="secondary" className="h-11 px-5 text-base">
+            <Link to="/progress">Мой прогресс</Link>
+          </Button>
+        </div>
+      </div>
+      <ol className="steps" aria-label="Как устроен модуль">
+        {STEPS.map((s) => (
+          <li key={s.title}>
+            <span className="steps__icon">{s.icon}</span>
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -22,9 +49,13 @@ export default function App() {
     <HashRouter>
       <a className="skip-link" href="#main">Перейти к содержимому</a>
       <header className="app-header">
-        <span className="app-header__brand">BA → System Analyst</span>
+        <Link to="/" className="app-header__brand" aria-label="BA → System Analyst, на главную">
+          <LogoMark className="app-header__logo" />
+          <span className="app-header__brand-full">BA → System Analyst</span>
+          <span className="app-header__brand-short">BA → SA</span>
+        </Link>
         <nav aria-label="Основная навигация">
-          <NavLink to="/">Главная</NavLink>
+          <NavLink to="/" end>Главная</NavLink>
           <NavLink to="/modules">Модули</NavLink>
           <NavLink to="/progress">Прогресс</NavLink>
         </nav>
