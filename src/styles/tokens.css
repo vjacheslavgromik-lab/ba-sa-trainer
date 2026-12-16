@@ -25,6 +25,7 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
@@ -32,6 +33,22 @@
   --radius-control: 8px;
   --radius-card: 12px;
   --shadow-card: 0 1px 2px rgba(31, 41, 51, 0.08);
+  --shadow-card-hover: 0 4px 12px rgba(31, 41, 51, 0.10);
+
+  /* Движение: короткие переходы для наведения и нажатия (150–250 мс). */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  --header-height: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 :focus-visible {

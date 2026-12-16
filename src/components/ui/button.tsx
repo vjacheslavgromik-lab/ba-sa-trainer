@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 // Варианты и состояния — из Figma «Компоненты v1»: primary, secondary × default, hover, pressed, focus, disabled.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 h-10 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] border-0 px-4 h-10 text-sm font-medium [font-family:inherit] no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {

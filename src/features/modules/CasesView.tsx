@@ -102,6 +102,7 @@ function CaseCard({ data }: { data: CaseData }) {
     <section className="case-card" aria-label={data.title}>
       {!noGate && (
       <section className="stage" aria-labelledby={`theory-check-${data.id}`}>
+        <p className="stage__step" aria-hidden="true">Шаг 1 · проверка теории</p>
         <h3 id={`theory-check-${data.id}`}>Теория</h3>
         <p className="muted">
           Ответьте на вопросы. Практический кейс откроется, если верно не менее {Math.round(PASS_THRESHOLD * 100)}%.
@@ -129,7 +130,7 @@ function CaseCard({ data }: { data: CaseData }) {
                   {q.options.map((opt, oi) => {
                     const id = `${qid}-opt-${oi}`;
                     return (
-                      <div key={oi} className="flex items-center gap-2 py-1">
+                      <div key={oi} className="choice">
                         <RadioGroupItem id={id} value={String(oi)} />
                         <Label htmlFor={id}>{opt}</Label>
                       </div>
@@ -177,6 +178,7 @@ function CaseCard({ data }: { data: CaseData }) {
       )}
 
       <section className="stage" aria-labelledby={`practice-${data.id}`}>
+        {!noGate && <p className="stage__step" aria-hidden="true">Шаг 2 · практика</p>}
         <h3 id={`practice-${data.id}`}>Практика: «{data.title}»</h3>
         {passed ? (
           <>
@@ -247,11 +249,11 @@ function CaseCard({ data }: { data: CaseData }) {
                     ) : (
                       <p className="feedback feedback--bad">Кейс не засчитан: нужно выполнить не менее {Math.round(PASS_THRESHOLD * 100)}% пунктов.</p>
                     )}
-                    <ul className="checklist">
+                    <ul className="checklist choice-list">
                       {data.checklist.map((item, i) => {
                         const id = `${data.id}-check-${i}`;
                         return (
-                          <li key={item} className="flex items-center gap-2 py-1">
+                          <li key={item} className="choice">
                             <Checkbox id={id} checked={checks[i]} onCheckedChange={(v) => toggleCheck(i, v === true)} />
                             <Label htmlFor={id}>{item}</Label>
                           </li>

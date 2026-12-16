@@ -34,15 +34,17 @@ export default function ModulePage() {
   const tab = TABS.some((t) => t.to === lastSegment) ? lastSegment : "theory";
   return (
     <section aria-labelledby="module-title">
-      <ModuleNav moduleId={module.id} tab={tab} label="Переход между модулями вверху страницы" />
-      <p className="muted">Модуль {module.number}</p>
-      <h1 id="module-title">{module.title}</h1>
-      <p>{module.result}</p>
-      <p className="flex flex-wrap gap-2">
-        {module.slice && <Badge tone="info">Срез</Badge>}
-        <Badge tone="planned">Волна {module.wave}</Badge>
-        {!isModulePublished(module) && <Badge tone="planned">Модуль в разработке</Badge>}
-      </p>
+      <ModuleNav moduleId={module.id} tab={tab} label="Переход между модулями вверху страницы" variant="top" />
+      <header className="module-head">
+        <p className="eyebrow">{module.id === "final" ? "Итог курса" : `Модуль ${module.number}`}</p>
+        <h1 id="module-title">{module.title}</h1>
+        <p className="lead">{module.result}</p>
+        <p className="flex flex-wrap gap-2">
+          {!isModulePublished(module) && <Badge tone="planned">Модуль в разработке</Badge>}
+          {module.slice && <Badge tone="info">Срез</Badge>}
+          <Badge tone="planned">Волна {module.wave}</Badge>
+        </p>
+      </header>
       <nav aria-label="Разделы модуля" className="tabs">
         {TABS.map((t) => (
           <NavLink
@@ -50,7 +52,7 @@ export default function ModulePage() {
             to={t.to}
             className={({ isActive }) =>
               cn(
-                "-mb-px border-b-2 px-4 py-3 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]",
+                "-mb-px border-b-2 px-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]",
                 isActive
                   ? "border-[var(--accent-primary)] font-semibold text-[var(--accent-primary)]"
                   : "border-transparent text-[var(--text-secondary)]",
@@ -58,7 +60,7 @@ export default function ModulePage() {
             }
           >
             {t.label}
-            {!available[t.key] && <span className="ml-2 text-xs font-normal">· В разработке</span>}
+            {!available[t.key] && <span className="tabs__soon">В разработке</span>}
           </NavLink>
         ))}
       </nav>
