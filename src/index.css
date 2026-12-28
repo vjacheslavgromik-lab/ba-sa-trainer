@@ -264,3 +264,22 @@ main:focus { outline: none; }
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 .file-input::file-selector-button:hover { background: var(--accent-soft); }
+
+/* Вопросы к собеседованию */
+.interview-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin: var(--space-4) 0 var(--space-6); }
+.interview-search { display: grid; gap: var(--space-1); flex: 1 1 260px; max-width: 420px; }
+.interview-topic { margin-top: var(--space-8); max-width: 80ch; }
+.interview-topic > h2 { margin-bottom: var(--space-3); }
+.interview-q { border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--bg-surface); margin: var(--space-3) 0; }
+.interview-q > summary { cursor: pointer; padding: var(--space-3) var(--space-4); list-style-position: outside; margin-left: var(--space-4); min-height: 44px; }
+.interview-q > summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--radius-card); }
+.interview-q > summary h3 { display: inline; font-size: 1rem; font-weight: 600; line-height: 1.45; margin: 0; }
+.interview-q[open] > summary { border-bottom: 1px solid var(--border-default); }
+.interview-q__body { padding: var(--space-2) var(--space-4) var(--space-4); max-width: none; }
+.interview-q__body > h4 { margin-top: var(--space-6); color: var(--accent-primary); }
+.interview-q__body > h4:first-child { margin-top: var(--space-2); }
+.interview-q__body h5 { font-size: 1rem; margin: var(--space-4) 0 var(--space-1); }
+.interview-q__body h6 { font-size: 0.95rem; margin: var(--space-3) 0 var(--space-1); }
+.interview-followups { margin: var(--space-2) 0; }
+.interview-followups dt { font-weight: 600; margin-top: var(--space-3); }
+.interview-followups dd { margin: var(--space-1) 0 0 var(--space-4); }
