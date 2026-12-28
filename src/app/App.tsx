@@ -7,6 +7,7 @@ import TheoryView from "../features/modules/TheoryView";
 import CasesView from "../features/modules/CasesView";
 import TrainersView from "../features/modules/TrainersView";
 import ProgressPage from "../features/progress/ProgressPage";
+import InterviewPage from "../features/interview/InterviewPage";
 import PwaStatus from "../pwa/PwaStatus";
 
 const STEPS = [
@@ -25,6 +26,9 @@ function Home() {
         <div className="hero__actions">
           <Button asChild className="h-11 px-5 text-base">
             <Link to="/modules">Перейти к модулям</Link>
+          </Button>
+          <Button asChild variant="secondary" className="h-11 px-5 text-base">
+            <Link to="/interview">Подготовка к собеседованию</Link>
           </Button>
           <Button asChild variant="secondary" className="h-11 px-5 text-base">
             <Link to="/progress">Мой прогресс</Link>
@@ -57,6 +61,7 @@ export default function App() {
         <nav aria-label="Основная навигация">
           <NavLink to="/" end>Главная</NavLink>
           <NavLink to="/modules">Модули</NavLink>
+          <NavLink to="/interview">Собеседование</NavLink>
           <NavLink to="/progress">Прогресс</NavLink>
         </nav>
       </header>
@@ -70,6 +75,8 @@ export default function App() {
             <Route path="cases" element={<CasesView />} />
             <Route path="trainers" element={<TrainersView />} />
           </Route>
+          <Route path="/interview" element={<Navigate to="/interview/junior" replace />} />
+          <Route path="/interview/:level" element={<InterviewPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

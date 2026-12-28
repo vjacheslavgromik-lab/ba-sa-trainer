@@ -153,3 +153,63 @@ export function parseFrontmatter(text: string): Record<string, string> {
   }
   return out;
 }
+
+const INTERVIEW_LEVEL_IDS = ["junior", "middle", "senior"];
+const INTERVIEW_ID_PREFIX: Record<string, string> = { junior: "J", middle: "M", senior: "S" };
+
+/**
+ * Файл вопросов к собеседованию (content/interview/<уровень>.json).
+ * chapters — названия глав теории по модулям: ссылка «где в курсе» должна вести на существующую главу.
+ */
+export function validateInterview(file: string, data: unknown, chapters: Map<string, Set<string>>): ValidationError[] {
+  const errs: ValidationError[] = [];
+  const err = (path: string, message: string) => errs.push({ file, path, message });
+  if (!isObj(data)) return [{ file, path: "", message: "файл вопросов должен быть объектом" }];
+  if (!INTERVIEW_LEVEL_IDS.includes(data.level as string)) err("level", `уровень должен быть одним из: ${INTERVIEW_LEVEL_IDS.join(", ")}`);
+  if (!isNonEmptyString(data.title)) err("title", "нет названия уровня");
+  if (!isNonEmptyString(data.description)) err("description", "нет описания уровня");
+  if (data.reviewStatus !== "draft" && data.reviewStatus !== "reviewed") err("reviewStatus", "допустимо: draft или reviewed");
+  if (!Array.isArray(data.topics) || data.topics.length === 0) {
+    err("topics", "нужна хотя бы одна тема");
+    return errs;
+  }
+  const prefix = INTERVIEW_ID_PREFIX[data.level as string];
+  const ids = new Set<string>();
+  data.topics.forEach((t: unknown, ti: number) => {
+    const tp = `topics.${ti}`;
+    if (!isObj(t)) return err(tp, "тема должна быть объектом");
+    if (!isNonEmptyString(t.id)) err(`${tp}.id`, "нет идентификатора темы");
+    if (!isNonEmptyString(t.title)) err(`${tp}.title`, "нет названия темы");
+    if (!Array.isArray(t.questions) || t.questions.length === 0) return err(`${tp}.questions`, "в теме нужен хотя бы один вопрос");
+    t.questions.forEach((q: unknown, qi: number) => {
+      const qp = `${tp}.questions.${qi}`;
+      if (!isObj(q)) return err(qp, "вопрос должен быть объектом");
+      if (!isNonEmptyString(q.id)) err(`${qp}.id`, "нет идентификатора вопроса");
+      else {
+        if (ids.has(q.id)) err(`${qp}.id`, `идентификатор «${q.id}» повторяется`);
+        ids.add(q.id);
+        if (prefix && !q.id.startsWith(`${prefix}-`)) err(`${qp}.id`, `идентификатор должен начинаться с «${prefix}-»`);
+      }
+      if (!isNonEmptyString(q.question)) err(`${qp}.question`, "нет текста вопроса");
+      if (!isNonEmptyString(q.answer)) err(`${qp}.answer`, "нет ответа");
+      if (!isNonEmptyString(q.details)) err(`${qp}.details`, "нет развёрнутого разбора");
+      if (
+        !Array.isArray(q.followUps) ||
+        q.followUps.length === 0 ||
+        !q.followUps.every((f: unknown) => isObj(f) && isNonEmptyString(f.q) && isNonEmptyString(f.a))
+      )
+        err(`${qp}.followUps`, "нужен хотя бы один уточняющий вопрос с ответом (q, a)");
+      if (!Array.isArray(q.refs) || q.refs.length === 0) {
+        err(`${qp}.refs`, "нужна хотя бы одна ссылка на главу курса");
+      } else {
+        q.refs.forEach((r: unknown, ri: number) => {
+          if (!isObj(r) || !isNonEmptyString(r.module) || !isNonEmptyString(r.chapter))
+            return err(`${qp}.refs.${ri}`, "у ссылки нужны module и chapter");
+          if (!chapters.get(r.module)?.has(r.chapter))
+            err(`${qp}.refs.${ri}`, `в модуле ${r.module} нет главы «${r.chapter}»`);
+        });
+      }
+    });
+  });
+  return errs;
+}

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
-import { validateCase, validateQuestion, validateTheoryFrontmatter, parseFrontmatter, type ValidationError } from "../src/content/validate";
+import { validateCase, validateQuestion, validateTheoryFrontmatter, validateInterview, parseFrontmatter, type ValidationError } from "../src/content/validate";
 
 const root = join(process.cwd(), "content", "modules");
 const errors: ValidationError[] = [];
@@ -15,6 +15,7 @@ function walk(dir: string): string[] {
 }
 
 const files = walk(root);
+const chapters = new Map<string, Set<string>>();
 const questionIds = new Set<string>();
 const caseQuestionRefs: { file: string; ids: string[] }[] = [];
 
@@ -23,7 +24,13 @@ for (const file of files) {
   const text = readFileSync(file, "utf8");
   if (file.endsWith(".md")) {
     checked++;
-    errors.push(...validateTheoryFrontmatter(rel, parseFrontmatter(text)));
+    const fm = parseFrontmatter(text);
+    errors.push(...validateTheoryFrontmatter(rel, fm));
+    const moduleId = relative(root, file).split(/[\\/]/)[0];
+    if (fm.title) {
+      if (!chapters.has(moduleId)) chapters.set(moduleId, new Set());
+      chapters.get(moduleId)!.add(fm.title.replace(/^"|"$/g, ""));
+    }
   } else if (file.endsWith(".json")) {
     checked++;
     let data: any;
@@ -42,6 +49,16 @@ for (const ref of caseQuestionRefs) {
   for (const id of ref.ids) {
     if (!questionIds.has(id)) errors.push({ file: ref.file, path: "questions", message: `вопрос «${id}» не найден` });
   }
+}
+
+// Вопросы к собеседованию: ссылки «где в курсе» проверяются по названиям глав теории.
+const interviewRoot = join(process.cwd(), "content", "interview");
+for (const file of walk(interviewRoot).filter((f) => f.endsWith(".json"))) {
+  const rel = relative(process.cwd(), file);
+  checked++;
+  let data: unknown;
+  try { data = JSON.parse(readFileSync(file, "utf8")); } catch { errors.push({ file: rel, path: "", message: "некорректный JSON" }); continue; }
+  errors.push(...validateInterview(rel, data, chapters));
 }
 
 if (errors.length) {
