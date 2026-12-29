@@ -25,3 +25,7 @@ dist-ssr
 
 # Claude Code: локальные настройки не коммитим
 .claude/settings.local.json
+
+# Firebase
+.firebase/
+*-debug.log

@@ -95,10 +95,20 @@ main:focus { outline: none; }
 }
 .app-header nav a:hover { background: var(--bg-muted); color: var(--text-primary); }
 .app-header nav a[aria-current="page"] { color: var(--accent-primary); background: var(--accent-soft); }
+.app-header__exit {
+  min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: none;
+  color: var(--text-secondary); font: inherit; font-weight: 500; cursor: pointer;
+}
+.app-header__exit:hover { background: var(--bg-muted); color: var(--text-primary); }
+.app-header__exit:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 @media (max-width: 640px) {
   .app-header { padding: 0 var(--space-3); }
   .app-header__brand-full { display: none; }
-  .app-header nav a { padding: 0 var(--space-2); }
+  .app-header nav a, .app-header__exit { padding: 0 var(--space-2); }
+  /* Пунктов больше, чем помещается: меню прокручивается, страница — нет. */
+  .app-header nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .app-header nav a, .app-header__exit { flex: none; }
+  .app-header__brand { flex: none; }
 }
 @media (min-width: 641px), (max-width: 400px) { .app-header__brand-short { display: none; } }
 
@@ -283,3 +293,22 @@ main:focus { outline: none; }
 .interview-followups { margin: var(--space-2) 0; }
 .interview-followups dt { font-weight: 600; margin-top: var(--space-3); }
 .interview-followups dd { margin: var(--space-1) 0 0 var(--space-4); }
+
+/* Вход и список допустимых email. */
+.auth-screen { min-height: 100dvh; display: grid; place-items: center; }
+.auth-card { width: 100%; max-width: 420px; box-sizing: border-box; }
+.auth-card h1 { font-size: 1.5rem; margin-top: var(--space-3); }
+.auth-card strong { overflow-wrap: anywhere; }
+.auth-form { display: grid; gap: var(--space-3); }
+.auth-form input, .admin-add input { box-sizing: border-box; }
+.admin-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-4) 0 var(--space-6); }
+.admin-switch__text { flex: 1 1 320px; }
+.admin-switch p { margin: 0; }
+.admin-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.admin-add__field { display: grid; gap: var(--space-1); flex: 1 1 260px; max-width: 420px; }
+.admin-status { margin: var(--space-4) 0; }
+.admin-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--bg-surface); }
+.admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 40px; padding: var(--space-3) var(--space-4); }
+.admin-row + .admin-row { border-top: 1px solid var(--border-default); }
+.admin-row__email { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.admin-row__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
