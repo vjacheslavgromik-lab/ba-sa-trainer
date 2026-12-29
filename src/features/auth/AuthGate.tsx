@@ -1,18 +1,10 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Alert } from "@/components/ui/alert";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { LogoMark } from "../../shared/ui/icons";
 import PwaStatus from "../../pwa/PwaStatus";
 import { AuthContext } from "./authContext";
-import { isEmail, normalizeEmail } from "./email";
-import { AuthError, type Access, type AuthBackend } from "./types";
-
-const SIGN_IN_ERRORS: Record<string, string> = {
-  denied: "Вход по этому email не открыт. Проверьте адрес или попросите администратора добавить его.",
-  offline: "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.",
-};
+import SignInForm from "./SignInForm";
+import { type Access, type AuthBackend } from "./types";
 
 function Screen({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -30,57 +22,18 @@ function Screen({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function LoginScreen({ backend }: { backend: AuthBackend }) {
-  const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const email = normalizeEmail(value);
-    if (!isEmail(email)) {
-      setError("Введите email полностью, например name@example.com.");
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    try {
-      await backend.signIn(email);
-    } catch (err) {
-      const code = err instanceof AuthError ? err.code : "unknown";
-      setError(SIGN_IN_ERRORS[code] ?? "Не удалось войти. Попробуйте ещё раз позже.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <Screen title="Вход в тренажёр">
       <p>Введите email, который добавил администратор.</p>
-      <form onSubmit={(e) => void submit(e)} noValidate className="auth-form">
-        <Label htmlFor="login-email">Email</Label>
-        <Input
-          id="login-email"
-          type="email"
-          autoComplete="email"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          aria-invalid={error !== null}
-          aria-describedby={error ? "login-error" : undefined}
-        />
-        {error && (
-          <div id="login-error">
-            <Alert kind="error">{error}</Alert>
-          </div>
-        )}
-        <Button type="submit" disabled={busy}>
-          {busy ? "Входим…" : "Войти"}
-        </Button>
-      </form>
+      <SignInForm backend={backend} />
     </Screen>
   );
 }
 
-/** Показывает приложение только тому, чей email есть в списке и включён. Отключение действует и на открытое приложение. */
+/**
+ * Вход включён — показывает приложение только тем, чей email есть в списке; вход отключён — всем.
+ * Удаление адреса и переключение входа действуют и на уже открытое приложение.
+ */
 export default function AuthGate({
   loadBackend,
   children,
@@ -131,7 +84,7 @@ export default function AuthGate({
     return (
       <Screen title="Доступ закрыт">
         <p>
-          Вход для <strong>{access.email}</strong> отключён администратором. Прогресс в этом браузере сохранён.
+          Вход для <strong>{access.email}</strong> закрыт: администратор удалил этот адрес из списка. Прогресс в этом браузере сохранён.
         </p>
         <Button type="button" onClick={() => void backend.signOut()}>
           Войти с другим email
@@ -139,9 +92,9 @@ export default function AuthGate({
       </Screen>
     );
   }
-  return (
-    <AuthContext.Provider value={{ email: access.email, isAdmin: access.isAdmin, backend }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const session =
+    access.kind === "open"
+      ? { email: null, isAdmin: false, loginRequired: false, backend }
+      : { email: access.email, isAdmin: access.isAdmin, loginRequired: access.loginRequired, backend };
+  return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;
 }

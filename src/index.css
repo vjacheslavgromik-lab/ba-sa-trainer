@@ -301,6 +301,9 @@ main:focus { outline: none; }
 .auth-card strong { overflow-wrap: anywhere; }
 .auth-form { display: grid; gap: var(--space-3); }
 .auth-form input, .admin-add input { box-sizing: border-box; }
+.admin-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-4) 0 var(--space-6); }
+.admin-switch__text { flex: 1 1 320px; }
+.admin-switch p { margin: 0; }
 .admin-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .admin-add__field { display: grid; gap: var(--space-1); flex: 1 1 260px; max-width: 420px; }
 .admin-status { margin: var(--space-4) 0; }

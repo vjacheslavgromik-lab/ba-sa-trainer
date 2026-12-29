@@ -17,7 +17,7 @@ const errorText = (e: unknown) =>
   ERRORS[e instanceof AuthError ? e.code : ""] ?? "Не удалось выполнить действие. Попробуйте ещё раз.";
 
 /** Администрирование: список email, которым открыт вход. Права проверяет сервер (firestore.rules). */
-export default function AdminPage({ backend }: { backend: AuthBackend }) {
+export default function AdminPage({ backend, loginRequired }: { backend: AuthBackend; loginRequired: boolean }) {
   const [list, setList] = useState<AllowedEmail[] | null>(null);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,13 +51,38 @@ export default function AdminPage({ backend }: { backend: AuthBackend }) {
       setStatus({ kind: "error", text: "Введите email полностью, например name@example.com." });
       return;
     }
-    if (await run(() => backend.addEmail(email), `${email} добавлен, вход открыт.`)) setValue("");
+    if (await run(() => backend.addEmail(email), `${email} добавлен в список.`)) setValue("");
   }
 
   return (
     <section aria-labelledby="admin-title">
       <h1 id="admin-title">Доступ</h1>
-      <p className="lead">Войти в тренажёр могут только адреса из этого списка.</p>
+
+      <div className="panel admin-switch">
+        <div className="admin-switch__text">
+          <h2>{loginRequired ? "Вход по email включён" : "Вход по email отключён"}</h2>
+          <p>
+            {loginRequired
+              ? "Войти в тренажёр могут только адреса из списка."
+              : "Тренажёр открыт всем без email. Список сохранён. Если вы выйдете, вернуться сюда можно по адресу #/admin."}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant={loginRequired ? "secondary" : "primary"}
+          disabled={busy}
+          onClick={() =>
+            void run(
+              () => backend.setLoginRequired(!loginRequired),
+              loginRequired ? "Вход отключён: тренажёр открыт всем." : "Вход включён: пускаем только адреса из списка.",
+            )
+          }
+        >
+          {loginRequired ? "Отключить вход" : "Включить вход"}
+        </Button>
+      </div>
+
+      <h2>Допустимые email</h2>
 
       <form className="admin-add" onSubmit={(e) => void add(e)} noValidate>
         <div className="admin-add__field">
@@ -80,9 +105,7 @@ export default function AdminPage({ backend }: { backend: AuthBackend }) {
           {list.map((item) => (
             <li key={item.email} className="admin-row">
               <span className="admin-row__email">{item.email}</span>
-              <Badge tone={item.role === "admin" ? "info" : item.enabled ? "success" : "error"}>
-                {item.role === "admin" ? "Администратор" : item.enabled ? "Вход открыт" : "Вход отключён"}
-              </Badge>
+              {item.role === "admin" && <Badge tone="info">Администратор</Badge>}
               {item.role !== "admin" && (
                 <span className="admin-row__actions">
                   {confirming === item.email ? (
@@ -103,31 +126,15 @@ export default function AdminPage({ backend }: { backend: AuthBackend }) {
                       </Button>
                     </>
                   ) : (
-                    <>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={busy}
-                        aria-label={`${item.enabled ? "Отключить вход" : "Включить вход"} для ${item.email}`}
-                        onClick={() =>
-                          void run(
-                            () => backend.setEnabled(item.email, !item.enabled),
-                            item.enabled ? `Вход для ${item.email} отключён.` : `Вход для ${item.email} включён.`,
-                          )
-                        }
-                      >
-                        {item.enabled ? "Отключить вход" : "Включить вход"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={busy}
-                        aria-label={`Удалить ${item.email}`}
-                        onClick={() => setConfirming(item.email)}
-                      >
-                        Удалить
-                      </Button>
-                    </>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={busy}
+                      aria-label={`Удалить ${item.email}`}
+                      onClick={() => setConfirming(item.email)}
+                    >
+                      Удалить
+                    </Button>
                   )}
                 </span>
               )}

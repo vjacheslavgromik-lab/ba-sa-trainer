@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../../src/app/App";
 import Root from "../../src/App";
@@ -9,20 +9,17 @@ import { isEmail, normalizeEmail } from "../../src/features/auth/email";
 import { AuthError, type Access, type AllowedEmail, type AuthBackend } from "../../src/features/auth/types";
 
 /** Сервер доступа в памяти: повторяет поведение firestore.rules, нужное интерфейсу. */
-function fakeBackend(initial: AllowedEmail[], signedInAs?: string) {
+function fakeBackend(initial: AllowedEmail[], signedInAs?: string, required = true) {
+  let loginRequired = required;
   const emails = new Map(initial.map((e) => [e.email, e]));
   let current = signedInAs;
   let onAccess: (a: Access) => void = () => {};
   let onList: (l: AllowedEmail[]) => void = () => {};
   const emit = () => {
     const me = current ? emails.get(current) : undefined;
-    onAccess(
-      !current
-        ? { kind: "signedOut" }
-        : me?.enabled
-          ? { kind: "granted", email: current, isAdmin: me.role === "admin" }
-          : { kind: "revoked", email: current },
-    );
+    if (me) onAccess({ kind: "granted", email: me.email, isAdmin: me.role === "admin", loginRequired });
+    else if (!loginRequired) onAccess({ kind: "open" });
+    else onAccess(current ? { kind: "revoked", email: current } : { kind: "signedOut" });
     onList([...emails.values()]);
   };
   const backend: AuthBackend = {
@@ -32,7 +29,7 @@ function fakeBackend(initial: AllowedEmail[], signedInAs?: string) {
       return () => {};
     },
     async signIn(email) {
-      if (!emails.get(email)?.enabled) throw new AuthError("denied");
+      if (!emails.has(email)) throw new AuthError("denied");
       current = email;
       emit();
     },
@@ -49,11 +46,11 @@ function fakeBackend(initial: AllowedEmail[], signedInAs?: string) {
     },
     async addEmail(email) {
       if (emails.has(email)) throw new AuthError("exists");
-      emails.set(email, { email, enabled: true, role: "user" });
+      emails.set(email, { email, role: "user" });
       emit();
     },
-    async setEnabled(email, enabled) {
-      emails.set(email, { ...emails.get(email)!, enabled });
+    async setLoginRequired(value) {
+      loginRequired = value;
       emit();
     },
     async removeEmail(email) {
@@ -64,9 +61,8 @@ function fakeBackend(initial: AllowedEmail[], signedInAs?: string) {
   return { backend, emails };
 }
 
-const ADMIN: AllowedEmail = { email: "admin@example.com", enabled: true, role: "admin" };
-const ANNA: AllowedEmail = { email: "anna@example.com", enabled: true, role: "user" };
-const OFF: AllowedEmail = { email: "off@example.com", enabled: false, role: "user" };
+const ADMIN: AllowedEmail = { email: "admin@example.com", role: "admin" };
+const ANNA: AllowedEmail = { email: "anna@example.com", role: "user" };
 
 function renderGate(backend: AuthBackend) {
   const load = () => Promise.resolve(backend);
@@ -97,10 +93,10 @@ describe("Вход по email (US-16.1)", () => {
     expect(await screen.findByRole("link", { name: "Модули" })).toBeTruthy();
   });
 
-  it.each(["stranger@example.com", OFF.email])("не впускает %s", async (email) => {
+  it("не впускает адрес не из списка", async () => {
     const user = userEvent.setup();
-    renderGate(fakeBackend([ANNA, OFF]).backend);
-    await user.type(await screen.findByLabelText("Email"), email);
+    renderGate(fakeBackend([ANNA]).backend);
+    await user.type(await screen.findByLabelText("Email"), "stranger@example.com");
     await user.click(screen.getByRole("button", { name: "Войти" }));
     expect((await screen.findByRole("alert")).textContent).toContain("не открыт");
     expect(screen.queryByRole("navigation")).toBeNull();
@@ -117,11 +113,11 @@ describe("Вход по email (US-16.1)", () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it("закрывает открытое приложение, когда вход отключили", async () => {
+  it("закрывает открытое приложение, когда адрес удалили", async () => {
     const { backend } = fakeBackend([ANNA], ANNA.email);
     renderGate(backend);
     await screen.findByRole("link", { name: "Модули" });
-    await act(() => backend.setEnabled(ANNA.email, false));
+    await act(() => backend.removeEmail(ANNA.email));
     expect(screen.getByRole("heading", { name: "Доступ закрыт" })).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
   });
@@ -154,7 +150,7 @@ describe("Администрирование (US-16.2, US-16.3)", () => {
     expect(screen.queryByRole("heading", { name: "Доступ" })).toBeNull();
   });
 
-  it("добавляет, отключает, включает и удаляет email", async () => {
+  it("добавляет и удаляет email", async () => {
     const user = userEvent.setup();
     const { backend, emails } = fakeBackend([ADMIN], ADMIN.email);
     renderGate(backend);
@@ -162,13 +158,7 @@ describe("Администрирование (US-16.2, US-16.3)", () => {
 
     await user.type(await screen.findByLabelText("Новый email"), "New@Example.com");
     await user.click(screen.getByRole("button", { name: "Добавить" }));
-    const row = (await screen.findByText("new@example.com")).closest("li")!;
-    expect(within(row).getByText("Вход открыт")).toBeTruthy();
-
-    await user.click(screen.getByRole("button", { name: "Отключить вход для new@example.com" }));
-    await waitFor(() => expect(emails.get("new@example.com")?.enabled).toBe(false));
-    await user.click(await screen.findByRole("button", { name: "Включить вход для new@example.com" }));
-    await waitFor(() => expect(emails.get("new@example.com")?.enabled).toBe(true));
+    expect(await screen.findByText("new@example.com")).toBeTruthy();
 
     await user.click(await screen.findByRole("button", { name: "Удалить new@example.com" }));
     expect(emails.has("new@example.com")).toBe(true);
@@ -179,11 +169,47 @@ describe("Администрирование (US-16.2, US-16.3)", () => {
   it("не добавляет адрес повторно и не даёт изменить администратора", async () => {
     window.location.hash = "#/admin";
     const user = userEvent.setup();
-    renderGate(fakeBackend([ADMIN, OFF], ADMIN.email).backend);
-    await user.type(await screen.findByLabelText("Новый email"), OFF.email);
+    renderGate(fakeBackend([ADMIN, ANNA], ADMIN.email).backend);
+    await user.type(await screen.findByLabelText("Новый email"), ANNA.email);
     await user.click(screen.getByRole("button", { name: "Добавить" }));
     expect((await screen.findByRole("alert")).textContent).toContain("уже есть");
     expect(screen.queryByRole("button", { name: /admin@example\.com/ })).toBeNull();
+  });
+});
+
+describe("Общий переключатель входа (US-16.3)", () => {
+  it("вход отключён: приложение открыто всем, как без входа", async () => {
+    renderGate(fakeBackend([ADMIN], undefined, false).backend);
+    expect(await screen.findByRole("link", { name: "Модули" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Доступ" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
+  });
+
+  it("администратор отключает и снова включает вход", async () => {
+    window.location.hash = "#/admin";
+    const user = userEvent.setup();
+    renderGate(fakeBackend([ADMIN], ADMIN.email).backend);
+    await user.click(await screen.findByRole("button", { name: "Отключить вход" }));
+    expect(await screen.findByRole("heading", { name: "Вход по email отключён" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Включить вход" }));
+    expect(await screen.findByRole("heading", { name: "Вход по email включён" })).toBeTruthy();
+  });
+
+  it("включение закрывает приложение тем, кто не вошёл", async () => {
+    const { backend } = fakeBackend([ADMIN], undefined, false);
+    renderGate(backend);
+    await screen.findByRole("link", { name: "Модули" });
+    await act(() => backend.setLoginRequired(true));
+    expect(screen.getByRole("heading", { name: "Вход в тренажёр" })).toBeTruthy();
+  });
+
+  it("при отключённом входе администратор входит через #/admin", async () => {
+    window.location.hash = "#/admin";
+    const user = userEvent.setup();
+    renderGate(fakeBackend([ADMIN], undefined, false).backend);
+    await user.type(await screen.findByLabelText("Email"), ADMIN.email);
+    await user.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByRole("button", { name: "Включить вход" })).toBeTruthy();
   });
 });
 

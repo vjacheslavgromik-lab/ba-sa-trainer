@@ -9,6 +9,7 @@ import CasesView from "../features/modules/CasesView";
 import TrainersView from "../features/modules/TrainersView";
 import ProgressPage from "../features/progress/ProgressPage";
 import InterviewPage from "../features/interview/InterviewPage";
+import SignInForm from "../features/auth/SignInForm";
 import { useAuth } from "../features/auth/authContext";
 import PwaStatus from "../pwa/PwaStatus";
 
@@ -69,7 +70,7 @@ export default function App() {
           <NavLink to="/interview">Собеседование</NavLink>
           <NavLink to="/progress">Прогресс</NavLink>
           {auth?.isAdmin && <NavLink to="/admin">Доступ</NavLink>}
-          {auth && (
+          {auth?.email && (
             <button type="button" className="app-header__exit" title={auth.email} onClick={() => void auth.backend.signOut()}>
               Выйти
             </button>
@@ -94,8 +95,20 @@ export default function App() {
               path="/admin"
               element={
                 <Suspense fallback={<p role="status">Загрузка…</p>}>
-                  <AdminPage backend={auth.backend} />
+                  <AdminPage backend={auth.backend} loginRequired={auth.loginRequired} />
                 </Suspense>
+              }
+            />
+          )}
+          {/* Вход отключён для всех: администратор входит здесь, чтобы открыть раздел «Доступ». */}
+          {auth && !auth.email && (
+            <Route
+              path="/admin"
+              element={
+                <section className="panel auth-card" aria-labelledby="admin-login-title">
+                  <h1 id="admin-login-title">Вход администратора</h1>
+                  <SignInForm backend={auth.backend} />
+                </section>
               }
             />
           )}

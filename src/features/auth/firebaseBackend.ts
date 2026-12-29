@@ -22,10 +22,15 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
-  updateDoc,
 } from "firebase/firestore";
 import { USE_EMULATOR } from "./firebaseConfig";
 import { AuthError, type AuthBackend } from "./types";
+
+/** Доступ по адресу этого браузера, без учёта общего переключателя. */
+type OwnAccess =
+  | { kind: "signedOut" | "offline" }
+  | { kind: "granted"; email: string; isAdmin: boolean }
+  | { kind: "revoked"; email: string };
 
 function toAuthError(e: unknown): AuthError {
   if (e instanceof AuthError) return e;
@@ -56,7 +61,7 @@ async function online<T>(action: () => Promise<T>): Promise<T> {
 
 /**
  * Доступ на Firebase. Браузер получает анонимный идентификатор и записывает в sessions/{uid} введённый email;
- * правила принимают запись, только если адрес есть в allowedEmails и включён. По этой же записи правила узнают администратора.
+ * правила принимают запись, только если адрес есть в allowedEmails. По этой же записи правила узнают администратора.
  */
 export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
   const app = initializeApp(config);
@@ -71,6 +76,7 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
   }
 
   const sessionRef = (uid: string) => doc(db, "sessions", uid);
+  const settingsRef = doc(db, "settings", "access");
   const emailRef = (email: string) => doc(db, "allowedEmails", email);
 
   /** Email текущей сессии. Без сети берётся из кэша; undefined — сессии нет. */
@@ -89,6 +95,36 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
     watchAccess(onChange) {
       let stopDoc = () => {};
       let run = 0;
+      // Доступ складывается из общего переключателя и адреса этого браузера; решаем, когда известно и то и другое.
+      let login: "required" | "off" | "offline" | undefined;
+      let own: OwnAccess | undefined;
+
+      const emit = () => {
+        if (!login || !own) return;
+        if (own.kind === "granted") onChange({ ...own, loginRequired: login !== "off" });
+        else if (login === "off") onChange({ kind: "open" });
+        else if (login === "offline") onChange({ kind: "offline" });
+        else onChange(own);
+      };
+      const setOwn = (next: OwnAccess) => {
+        own = next;
+        emit();
+      };
+
+      const stopSettings = onSnapshot(
+        settingsRef,
+        { includeMetadataChanges: true },
+        (snap) => {
+          // Нет записи — вход включён: приложение открывается всем только по явному решению администратора.
+          if (snap.exists()) login = snap.data().loginRequired === false ? "off" : "required";
+          else login = snap.metadata.fromCache ? "offline" : "required";
+          emit();
+        },
+        () => {
+          login = "required";
+          emit();
+        },
+      );
 
       const start = async () => {
         if (signingIn) return;
@@ -96,27 +132,25 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
         stopDoc();
         stopDoc = () => {};
         const user = auth.currentUser;
-        if (!user) return onChange({ kind: "signedOut" });
+        if (!user) return setOwn({ kind: "signedOut" });
         let email: string | undefined;
         try {
           email = await sessionEmail(user.uid);
         } catch (e) {
-          if (current === run) onChange(toAuthError(e).code === "offline" ? { kind: "offline" } : { kind: "signedOut" });
+          if (current === run) setOwn({ kind: toAuthError(e).code === "offline" ? "offline" : "signedOut" });
           return;
         }
         if (current !== run) return;
-        if (!email) return onChange({ kind: "signedOut" });
+        if (!email) return setOwn({ kind: "signedOut" });
         const known = email;
         stopDoc = onSnapshot(
           emailRef(known),
           { includeMetadataChanges: true },
           (snap) => {
-            const data = snap.data();
-            if (data?.enabled === true) onChange({ kind: "granted", email: known, isAdmin: data.role === "admin" });
-            else if (!data && snap.metadata.fromCache) onChange({ kind: "offline" });
-            else onChange({ kind: "revoked", email: known });
+            if (snap.exists()) setOwn({ kind: "granted", email: known, isAdmin: snap.data().role === "admin" });
+            else setOwn(snap.metadata.fromCache ? { kind: "offline" } : { kind: "revoked", email: known });
           },
-          () => onChange({ kind: "revoked", email: known }),
+          () => setOwn({ kind: "revoked", email: known }),
         );
       };
 
@@ -125,6 +159,7 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
       return () => {
         run++;
         restartWatch = () => {};
+        stopSettings();
         stopAuth();
         stopDoc();
       };
@@ -158,7 +193,6 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
             snap.docs
               .map((d) => ({
                 email: d.id,
-                enabled: d.data().enabled === true,
                 role: d.data().role === "admin" ? ("admin" as const) : ("user" as const),
               }))
               .sort((a, b) => a.email.localeCompare(b.email)),
@@ -168,15 +202,14 @@ export function createFirebaseBackend(config: FirebaseOptions): AuthBackend {
     },
 
     addEmail(email) {
-      // Транзакция, чтобы повторное добавление не включило отключённый адрес.
       return online(() =>
         runTransaction(db, async (tx) => {
           if ((await tx.get(emailRef(email))).exists()) throw new AuthError("exists");
-          tx.set(emailRef(email), { enabled: true, role: "user", createdAt: serverTimestamp() });
+          tx.set(emailRef(email), { role: "user", createdAt: serverTimestamp() });
         }),
       );
     },
-    setEnabled: (email, enabled) => online(() => updateDoc(emailRef(email), { enabled })),
     removeEmail: (email) => online(() => deleteDoc(emailRef(email))),
+    setLoginRequired: (loginRequired) => online(() => setDoc(settingsRef, { loginRequired })),
   };
 }
