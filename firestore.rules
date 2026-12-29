@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Доступ к приложению по списку email (specs/002-email-access).
+// allowedEmails/{email} — список допустимых адресов: enabled, role ("user" или "admin"), createdAt.
+// sessions/{uid}        — под каким email вошёл браузер с анонимным идентификатором uid.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed(email) {
+      return get(/databases/$(database)/documents/allowedEmails/$(email)).data;
+    }
+    function sessionEmail() {
+      return get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data.email;
+    }
+    function isAdmin() {
+      let me = allowed(sessionEmail());
+      return me.enabled == true && me.role == 'admin';
+    }
+    // Адрес — ключ документа, поэтому без «/» и только в нижнем регистре.
+    function isEmail(value) {
+      return value is string && value.size() <= 254 && value == value.lower()
+        && value.matches('[^\\s/@]+@[^\\s/@]+[.][^\\s/@]+');
+    }
+
+    match /sessions/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      // Вход: принимается только адрес из списка, вход по которому включён.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && isEmail(request.resource.data.email)
+        && allowed(request.resource.data.email).enabled == true;
+    }
+
+    match /allowedEmails/{email} {
+      // Свою запись видно всегда: так открытое приложение узнаёт об отключении.
+      allow get: if request.auth != null && (sessionEmail() == email || isAdmin());
+      allow list: if request.auth != null && isAdmin();
+      // Роль admin назначается только в консоли Firebase, поэтому администратора нельзя создать, отключить или удалить отсюда.
+      allow create: if request.auth != null && isAdmin() && isEmail(email)
+        && request.resource.data.keys().hasOnly(['enabled', 'role', 'createdAt'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.role == 'user'
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && isAdmin() && resource.data.role != 'admin'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled'])
+        && request.resource.data.enabled is bool;
+      allow delete: if request.auth != null && isAdmin() && resource.data.role != 'admin';
+    }
+  }
+}

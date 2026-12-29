@@ -16,6 +16,8 @@
 
 Прогресс хранится в браузере (localStorage). На экране «Прогресс» его можно выгрузить в файл и загрузить обратно, например на другом компьютере. После первой загрузки приложение работает без сети (PWA).
 
+**Вход.** Приложение открывается по email из списка, который ведёт администратор в разделе «Доступ» (`#/admin`): там адреса добавляют, отключают и удаляют. Вход работает после подключения Firebase, до этого сайт открыт всем. Настройка и ограничения: [docs/auth-setup.md](docs/auth-setup.md).
+
 ### Модули
 
 | № | Модуль | Результат | Волна |
@@ -117,6 +119,7 @@ reviewStatus: draft   # draft → reviewed после рецензии
 - Tailwind CSS 4, shadcn/ui на Radix, токены дизайна в `src/styles/tokens.css`
 - react-markdown и remark-gfm для теории
 - sql.js (SQLite в WebAssembly), Mermaid, yaml; все три грузятся лениво и не входят в основной бандл
+- Firebase (Anonymous Auth и Firestore) для списка допустимых email; грузится лениво
 - vite-plugin-pwa (Workbox) для офлайн-режима
 - Vitest, Testing Library, jsdom; линтер oxlint
 
@@ -130,6 +133,7 @@ src/
   features/
     modules/        страницы модулей, вкладки Теория / Кейсы / Тренажёры
     progress/       прогресс, экспорт и импорт
+    auth/ admin/    вход по email и список допустимых адресов
     interview/      раздел «Собеседование»
     sql/ er/ classdiagram/ postman/ openapi/   проверки и тренажёры
   pwa/              статус офлайн-режима и обновления
@@ -155,12 +159,14 @@ npm run dev        # dev-сервер Vite, http://localhost:5173
 | `npm run build` | Проверка типов и сборка в `dist/` |
 | `npm run preview` | Локальный просмотр собранной версии (с сервис-воркером) |
 | `npm test` | Все тесты Vitest |
+| `npm run test:rules` | Тесты правил доступа `firestore.rules` на эмуляторе (нужна Java 25) |
+| `npm run emulators`, `npm run dev:auth` | Приложение со входом на локальном эмуляторе |
 | `npm run lint` | oxlint |
 | `npm run validate:content` | Проверка файлов в `content/` |
 
 ## CI и деплой
 
-- **CI** (`.github/workflows/ci.yml`) запускается на каждый pull request и на push в `main`: lint, проверка типов, валидация контента, тесты, сборка.
+- **CI** (`.github/workflows/ci.yml`) запускается на каждый pull request и на push в `main`: lint, проверка типов, валидация контента, тесты, сборка. Отдельная задача проверяет правила доступа.
 - **Деплой** (`.github/workflows/pages.yml`) запускается на каждый push в `main` и вручную: собирает `dist/` и публикует на GitHub Pages.
 
 Каждое слияние в `main` сразу попадает на сайт, поэтому изменения идут через ветку и pull request, а слияние — после проверки. Сайт собирается с относительными путями (`base: './'`), поэтому работает из подпапки репозитория. После деплоя открытое приложение предлагает обновиться кнопкой.
