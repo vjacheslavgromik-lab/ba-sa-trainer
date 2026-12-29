@@ -8,6 +8,9 @@ import AuthGate from "../../src/features/auth/AuthGate";
 import { isEmail, normalizeEmail } from "../../src/features/auth/email";
 import { AuthError, type Access, type AllowedEmail, type AuthBackend } from "../../src/features/auth/types";
 
+// Тесты не обращаются к настоящему проекту Firebase.
+vi.mock("../../src/features/auth/firebaseConfig", () => ({ firebaseConfig: null, USE_EMULATOR: false }));
+
 /** Сервер доступа в памяти: повторяет поведение firestore.rules, нужное интерфейсу. */
 function fakeBackend(initial: AllowedEmail[], signedInAs?: string, required = true) {
   let loginRequired = required;
@@ -221,8 +224,9 @@ describe("Вход не настроен", () => {
     expect(screen.queryByRole("button", { name: "Выйти" })).toBeNull();
   });
 
-  it("корневой компонент собирается", () => {
-    expect(() => render(<Root />)).not.toThrow();
+  it("без настроек Firebase приложение открыто", async () => {
+    render(<Root />);
+    expect(await screen.findByRole("link", { name: "Модули" })).toBeTruthy();
   });
 });
 
