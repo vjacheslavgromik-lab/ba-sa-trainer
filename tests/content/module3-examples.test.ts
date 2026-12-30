@@ -45,7 +45,7 @@ describe("Теория модуля 3: данные и результаты пр
     const actual = exec(`SELECT * FROM ${name}`);
     const head = `| ${actual.columns.join(" | ")} |\n|`;
     const chapters = parts.filter((p) => p.body.includes(head));
-    expect(chapters.length).toBeGreaterThanOrEqual(name === "students" ? 4 : 3);
+    expect(chapters.length).toBeGreaterThanOrEqual(name === "enrollments" ? 3 : 4);
     for (const p of chapters) {
       const table = /^(?:\|.*\n)+/.exec(p.body.slice(p.body.indexOf(head)))![0];
       expect(parseTable(table), p.title).toEqual(actual);
@@ -59,8 +59,8 @@ describe("Теория модуля 3: данные и результаты пр
     }
   });
 
-  it("таблиц с результатами — четырнадцать", () => {
-    expect(examples.length).toBe(14);
+  it("таблиц с результатами — восемнадцать", () => {
+    expect(examples.length).toBe(18);
   });
 
   it.each(examples)("результат запроса совпадает с таблицей: $sql", ({ sql, table }) => {
