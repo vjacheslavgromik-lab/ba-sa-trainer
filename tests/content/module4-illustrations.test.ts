@@ -8,11 +8,11 @@ const IMG = /!\[([^\]]*)\]\(\.\/theory-images\/m4\/([\w-]+\.svg)\)\n\n\*(Рис\
 const figures = parts.flatMap((p, i) => [...p.body.matchAll(IMG)].map((m) => ({ chapter: i + 1, alt: m[1], file: m[2], caption: m[3] })));
 
 describe("Теория модуля 4: иллюстрации", () => {
-  it("семь рисунков в главах 2, 3, 4 и 8, подписи пронумерованы подряд", () => {
+  it("восемь рисунков в главах 2, 3, 4, 8 и 9, подписи пронумерованы подряд", () => {
     expect(figures.map((f) => f.file)).toEqual([
-      "er-anatomy.svg", "er-cardinality.svg", "er-notations.svg", "er-store.svg", "class-anatomy.svg", "class-relations.svg", "class-diagram.svg",
+      "er-anatomy.svg", "er-cardinality.svg", "er-notations.svg", "er-store.svg", "class-anatomy.svg", "class-relations.svg", "class-diagram.svg", "index-lookup.svg",
     ]);
-    expect(figures.map((f) => f.chapter)).toEqual([2, 3, 4, 4, 8, 8, 8]);
+    expect(figures.map((f) => f.chapter)).toEqual([2, 3, 4, 4, 8, 8, 8, 9]);
     figures.forEach((f, i) => expect(f.caption.startsWith(`Рис. ${i + 1}.`), f.file).toBe(true));
   });
 
